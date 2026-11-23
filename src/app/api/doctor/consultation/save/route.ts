@@ -18,10 +18,11 @@ class HttpError extends Error {
     constructor(public status: number, message: string, public extra: Record<string, unknown> = {}) { super(message); }
 }
 
-const blank = (v: unknown) => v === undefined || v === null || v === '';
+// Note: .optional() before .transform() is needed. Newer zod (seen with 4.6.7, not 4.3.6) treats a missing key under z.unknown().transform() as an error.
+// Note: .optional() before .transform() is needed. Since zod 4.4 a missing key under z.unknown().transform() is an error.
 
 /** A vital may be left blank, but anything entered must be a number (0 is a legitimate value). */
-const vital = (label: string) => z.unknown().transform((value, ctx) => {
+const vital = (label: string) => z.unknown().optional().transform((value, ctx) => {
     if (blank(value)) return null;
     const n = Number(value);
     if (!Number.isFinite(n) || n < 0) {
@@ -37,12 +38,12 @@ const requiredText = (key: string) => z.string({ message: `${key} is required` }
 const consultationSchema = z.object({
     appointmentId: z.number({ message: 'appointmentId is required' }).int('appointmentId is required'),
     status: z.enum(['ONGOING', 'COMPLETED'], { message: 'status must be ONGOING or COMPLETED' }),
-    notes: z.unknown().transform((v) => (typeof v === 'string' ? v : null)),
+    notes: z.unknown().optional().transform((v) => (typeof v === 'string' ? v : null)),
     vitals: z.object({
         weight: vital('weight'),
         temperature: vital('temperature'),
         pulse: vital('pulse'),
-        blood_pressure: z.unknown().transform((v) => (blank(v) ? null : String(v))),
+        blood_pressure: z.unknown().optional().transform((v) => (blank(v) ? null : String(v))),
     }).nullish().transform((v) => v ?? { weight: null, temperature: null, pulse: null, blood_pressure: null }),
     prescription: z.array(z.object({
         medicineId: positiveInt('Each prescription line needs a medicine'),
