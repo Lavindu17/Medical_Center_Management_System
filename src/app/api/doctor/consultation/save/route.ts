@@ -18,8 +18,9 @@ class HttpError extends Error {
     constructor(public status: number, message: string, public extra: Record<string, unknown> = {}) { super(message); }
 }
 
-// Note: .optional() before .transform() is needed. Newer zod (seen with 4.6.7, not 4.3.6) treats a missing key under z.unknown().transform() as an error.
-// Note: .optional() before .transform() is needed. Since zod 4.4 a missing key under z.unknown().transform() is an error.
+const blank = (v: unknown) => v === undefined || v === null || v === '';
+// Note: .optional() before .transform() is needed below. Newer zod (seen with 4.6.7, not 4.3.6) treats a missing key
+// under z.unknown().transform() as an error.
 
 /** A vital may be left blank, but anything entered must be a number (0 is a legitimate value). */
 const vital = (label: string) => z.unknown().optional().transform((value, ctx) => {
