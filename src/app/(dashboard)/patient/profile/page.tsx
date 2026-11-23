@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { toast } from 'sonner';
 
 import { useState, useEffect, useMemo } from 'react';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -110,6 +111,7 @@ export default function PatientProfilePage() {
 
         return formChanged || allergiesChanged;
     }, [form, initialForm, allergyList, initialAllergyList]);
+    useUnsavedChanges(hasChanges);
 
     const handleSave = async () => {
         if (!userId) return;

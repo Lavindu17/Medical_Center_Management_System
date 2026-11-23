@@ -2,6 +2,7 @@
 
 import { useCan } from '@/components/access/AccessContext';
 import { useEffect, useMemo, useState } from 'react';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { toast } from 'sonner';
 import { AlertTriangle, Plus, RotateCcw, Save, Search, Trash2, UserRound } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
@@ -112,6 +113,7 @@ function PersonEditor({ id, profiles, onSaved }: { id: number; profiles: CustomP
     const total = useMemo(() => mergeGrants(given, personal), [given, personal]);
     const warnings = useMemo(() => conflictsIn(total), [total]);
     const dirty = d ? !same([...profileIds].sort(), d.assigned.map((p) => p.id).sort()) || !same(personal, d.personal) : false;
+    useUnsavedChanges(dirty);
 
     if (detail.loading && !d) return <LoadingState label="Loading access…" />;
     if (detail.error && !d) return <ErrorState title="Could not load this person" description={detail.error} onRetry={detail.reload} />;
@@ -224,6 +226,7 @@ function RoleEditor({ role, reload }: { role: RoleProfile; reload: () => void })
     const [grants, setGrants] = useState<GrantMap>(role.grants);
     const [saving, setSaving] = useState(false);
     const dirty = !same(grants, role.grants);
+    useUnsavedChanges(dirty);
     const warnings = useMemo(() => conflictsIn(grants), [grants]);
 
     const save = async () => {
@@ -270,6 +273,7 @@ function ProfileEditor({ profile, reload, onGone, onCreated }: { profile: Custom
     const [grants, setGrants] = useState<GrantMap>(profile?.grants ?? {});
     const [saving, setSaving] = useState(false);
     const dirty = !profile || name !== profile.name || description !== (profile.description ?? '') || !same(grants, profile.grants);
+    useUnsavedChanges(profile ? dirty : name.trim() !== '');   // a brand-new empty form is not worth a warning
     const warnings = useMemo(() => conflictsIn(grants), [grants]);
 
     const save = async () => {

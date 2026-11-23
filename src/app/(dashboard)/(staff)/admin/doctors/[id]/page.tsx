@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useConfirm } from '@/components/ui/confirm-dialog';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useApi, sendJson } from '@/hooks/useApi';
 import { friendlyDay } from '@/lib/dates';
 
@@ -53,6 +54,7 @@ export default function DoctorSchedulePage() {
     const [sessions, setSessions] = useState<Session[]>([]);
     const [slot, setSlot] = useState(15);
     const [dirty, setDirty] = useState(false);
+    useUnsavedChanges(dirty);
     const [saving, setSaving] = useState(false);
     const [copyFrom, setCopyFrom] = useState<string | null>(null);
 
@@ -142,7 +144,10 @@ export default function DoctorSchedulePage() {
             <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="pick-doctor" className="text-sm">Doctor</Label>
                 <select id="pick-doctor" value={id} className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-                    onChange={(e) => { if (!dirty || window.confirm('Discard the unsaved changes?')) router.push(`/admin/doctors/${e.target.value}`); }}>
+                    onChange={async (e) => {
+                        const next = e.target.value;
+                        if (!dirty || await confirm({ title: 'Discard the unsaved changes?', description: 'The schedule you were editing has not been saved.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', destructive: true })) router.push(`/admin/doctors/${next}`);
+                    }}>
                     {(doctors ?? [{ id: data.doctor.id, name: data.doctor.name }]).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
             </div>
