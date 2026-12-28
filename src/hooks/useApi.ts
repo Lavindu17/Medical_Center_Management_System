@@ -28,6 +28,8 @@ export function useApi<T>(url: string | null, options: { refreshMs?: number } = 
         fetch(url, { cache: 'no-store' })
             .then(async (res) => {
                 const body = await res.json().catch(() => null);
+                // Signed out (here or on another device). Not on a background refresh: that would throw away unsaved work.
+                if (res.status === 401 && !quiet) { window.location.assign('/login'); return; }
                 if (!res.ok) throw new Error(body?.message || 'Could not load this');
                 if (mine === latest.current) { setData(body as T); setError(null); }
             })

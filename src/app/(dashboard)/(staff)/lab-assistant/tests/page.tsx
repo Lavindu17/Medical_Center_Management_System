@@ -153,12 +153,12 @@ export default function LabTestsPage() {
 
             <Card className="border-none shadow-md bg-white/50 backdrop-blur-sm">
                 <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                         <CardTitle className="flex items-center gap-2 text-lg">
                             <TestTube2 className="h-5 w-5 text-indigo-600" />
                             Test Catalog
                         </CardTitle>
-                        <div className="relative w-64">
+                        <div className="relative w-full sm:w-64">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
                                 placeholder="Search tests..."

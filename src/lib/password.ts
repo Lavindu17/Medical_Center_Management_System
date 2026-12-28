@@ -16,7 +16,7 @@ const COMMON = new Set([
 export function passwordProblem(password: string, hints: (string | null | undefined)[] = []): string | null {
     if (password.length < PASSWORD_MIN) return `The password must be at least ${PASSWORD_MIN} characters`;
     // bcrypt only uses the first 72 bytes, so longer passwords would silently be truncated
-    if (Buffer.byteLength(password) > 72) return 'Password is too long (72 bytes maximum)';
+    if (new TextEncoder().encode(password).length > 72) return 'Password is too long (72 bytes maximum)';
     const lower = password.toLowerCase();
     if (COMMON.has(lower)) return 'That password is too common. Choose something harder to guess.';
     if (/^(.)\1+$/.test(password)) return 'The password cannot be one character repeated';

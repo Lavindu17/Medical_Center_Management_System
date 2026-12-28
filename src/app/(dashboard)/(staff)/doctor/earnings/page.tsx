@@ -64,7 +64,7 @@ export default function DoctorEarningsPage() {
             ) : (
                 <>
                     {/* Summary Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                         <Card className="border-emerald-100 bg-emerald-50/50">
                             <CardHeader className="pb-2 pt-4 px-4">
                                 <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Net Earnings</CardTitle>

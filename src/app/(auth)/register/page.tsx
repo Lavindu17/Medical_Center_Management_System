@@ -11,6 +11,7 @@ import { FormAlert, PasswordField, TextField } from '@/components/ui/text-field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { cn } from '@/lib/utils';
+import { PASSWORD_MIN, passwordProblem } from '@/lib/password';
 
 type FieldErrors = Partial<Record<'firstName' | 'lastName' | 'email' | 'password' | 'dob' | 'gender', string>>;
 
@@ -22,11 +23,11 @@ const FIELD_LABELS: Record<string, string> = {
 function passwordStrength(value: string) {
     if (!value) return { level: 0, label: '' };
     let score = 0;
-    if (value.length >= 6) score++;
-    if (value.length >= 10) score++;
+    if (value.length >= PASSWORD_MIN) score++;
+    if (value.length >= 12) score++;
     if (/[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value)) score++;
-    const level = value.length < 6 ? 1 : Math.max(1, Math.min(3, score));
-    return { level, label: ['', 'Too short or weak', 'Okay', 'Strong'][value.length < 6 ? 1 : level] };
+    const level = passwordProblem(value) ? 1 : Math.max(1, Math.min(3, score));
+    return { level, label: ['', 'Too short or weak', 'Okay', 'Strong'][level] };
 }
 
 export default function RegisterPage() {
@@ -46,7 +47,7 @@ export default function RegisterPage() {
             case 'firstName': return value.trim().length < 2 ? 'Enter your first name (at least 2 letters).' : undefined;
             case 'lastName': return value.trim().length < 1 ? 'Enter your last name.' : undefined;
             case 'email': return /^\S+@\S+\.\S+$/.test(value.trim()) ? undefined : 'Enter a valid email address, like name@example.com.';
-            case 'password': return value.length < 6 ? 'Use at least 6 characters.' : undefined;
+            case 'password': return passwordProblem(value) ?? undefined;
             case 'dob': return !value ? 'Enter your date of birth.' : value > today ? 'Date of birth cannot be in the future.' : undefined;
             case 'gender': return value ? undefined : 'Choose an option.';
         }
@@ -156,7 +157,7 @@ export default function RegisterPage() {
                             </div>
                             <p className="flex items-center gap-1 text-xs text-neutral-500">
                                 {strength.level === 3 && <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden />}
-                                {strength.label}. At least 6 characters; a mix of letters and numbers is safer.
+                                {strength.label}. At least {PASSWORD_MIN} characters; a mix of letters and numbers is safer.
                             </p>
                         </div>
                     )}

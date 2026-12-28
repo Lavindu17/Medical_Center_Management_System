@@ -279,7 +279,7 @@ export default function RosterPage() {
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                     <Button type="button" variant="outline" className="h-11 w-11 p-0" aria-label="Previous week" onClick={() => setMonday(addDaysText(monday, -7))}><ChevronLeft className="h-4 w-4" /></Button>
                     <p className="min-w-44 text-center text-sm font-semibold text-neutral-900" aria-live="polite">{formatDate(monday)} to {formatDate(sunday)}</p>
                     <Button type="button" variant="outline" className="h-11 w-11 p-0" aria-label="Next week" onClick={() => setMonday(addDaysText(monday, 7))}><ChevronRight className="h-4 w-4" /></Button>

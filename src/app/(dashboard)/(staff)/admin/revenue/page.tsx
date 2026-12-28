@@ -224,7 +224,7 @@ export default function RevenuePage() {
             </div>
 
             {/* ── KPI Row ── */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
                 <KpiCard label="Gross Revenue"  value={revenue.gross_revenue}         icon={Banknote}       color={THEME.primary} sub="All income streams" delta={halfDelta} />
                 <KpiCard label="Total COGS"     value={cogs.total_cogs}               icon={TrendingDown}   color={THEME.orange}  sub="Meds + Lab costs"  negative />
                 <KpiCard label="Doctor Payouts" value={profit.total_doctor_payouts}   icon={Stethoscope}    color={THEME.teal} sub="Net earnings paid"  negative />
@@ -355,7 +355,7 @@ export default function RevenuePage() {
             </Card>
 
             {/* ── COGS + Inventory KPIs ── */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
                 <KpiCard label="Medicine COGS"    value={cogs.medicine_cogs}        icon={Pill}          color={THEME.orange}  sub={`${pct(cogs.medicine_cogs, cogs.total_cogs)}% of COGS`}   negative />
                 <KpiCard label="Lab COGS"         value={cogs.lab_cogs}             icon={FlaskConical}  color={THEME.teal}    sub={`${pct(cogs.lab_cogs, cogs.total_cogs)}% of COGS`}         negative />
                 <KpiCard label="Inventory Value"  value={inventory.asset_value}     icon={Package}       color={THEME.primary} sub="Active stock · balance sheet" />

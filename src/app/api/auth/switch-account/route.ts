@@ -64,16 +64,15 @@ export async function POST(req: Request) {
             name: 'token',
             value: newToken,
             httpOnly: true,
+            sameSite: 'lax',
             path: '/',
             secure: process.env.NODE_ENV === 'production',
             maxAge: 60 * 60 * 24, // 1 day
         });
 
-        // Safe return
-        const { password_hash, ...safeUser } = targetUser;
         return NextResponse.json({
             message: 'Switched context successfully',
-            user: safeUser
+            user: { id: targetUser.id, name: targetUser.name, email: targetUser.email, role: targetUser.role }
         });
 
     } catch (error) {

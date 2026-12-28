@@ -15,6 +15,7 @@ import { Skeleton, SkeletonCard } from '@/components/ui/skeleton';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
+import { useIsClient } from '@/hooks/useIsClient';
 import { formatLKR } from '@/lib/utils';
 import { asDoctor } from '@/lib/names';
 import { daysFromToday, firstName, friendlyDay, greeting, parseDay, shortTime } from '@/lib/dates';
@@ -203,11 +204,12 @@ export default function PatientDashboard() {
     const next = upcoming[0];
     const laterVisits = upcoming.slice(1);
     const name = firstName(user?.name);
+    const hello = useIsClient() ? greeting() : 'Welcome';   // this page is built ahead of time: the hour is only known in the browser
 
     return (
         <div className="space-y-8">
             <PageHeader
-                title={name ? `${greeting()}, ${name}` : greeting()}
+                title={name ? `${hello}, ${name}` : hello}
                 description="Here is what is coming up and where to find your records."
                 actions={
                     // Phones have "Book" in the tab bar; this button is for larger screens
@@ -252,7 +254,7 @@ export default function PatientDashboard() {
 
                     <section aria-labelledby="quick-heading" className="space-y-3">
                         <h2 id="quick-heading" className="text-base font-semibold text-neutral-900">Quick actions</h2>
-                        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+                        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4">
                             {QUICK_ACTIONS.map(({ href, label, hint, icon: Icon }) => (
                                 <li key={href}>
                                     <Link

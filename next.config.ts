@@ -46,7 +46,8 @@ const nextConfig: NextConfig = {
     return [
       { source: `/:role(${roles})/work`, destination: "/staff/work", permanent: true },
       { source: `/:role(${roles})/account`, destination: "/staff/account", permanent: true },
-      { source: `/:role(${roles})/settings`, destination: "/staff/account", permanent: true },
+      // not hr: /hr/settings is a real page (work hours, holidays, leave types)
+      { source: `/:role(${roles.replace("hr|", "")})/settings`, destination: "/staff/account", permanent: true },
     ];
   },
   async headers() {

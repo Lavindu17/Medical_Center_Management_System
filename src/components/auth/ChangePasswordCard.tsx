@@ -6,6 +6,7 @@ import { KeyRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FormAlert, PasswordField } from '@/components/ui/text-field';
+import { PASSWORD_MIN, passwordProblem } from '@/lib/password';
 
 export function ChangePasswordCard() {
     const [busy, setBusy] = useState(false);
@@ -22,7 +23,8 @@ export function ChangePasswordCard() {
 
         setError('');
         const problems: { confirm?: string; next?: string } = {};
-        if (newPassword.length < 6) problems.next = 'Use at least 6 characters.';
+        const weak = passwordProblem(newPassword);
+        if (weak) problems.next = weak;
         else if (newPassword === currentPassword) problems.next = 'Choose a password different from the current one.';
         if (newPassword !== confirmPassword) problems.confirm = 'The two new passwords do not match.';
         setFieldErrors(problems);
@@ -58,7 +60,7 @@ export function ChangePasswordCard() {
                 <CardContent className="max-w-md space-y-4">
                     {error && <FormAlert>{error}</FormAlert>}
                     <PasswordField label="Current password" name="currentPassword" autoComplete="current-password" required />
-                    <PasswordField label="New password" name="newPassword" autoComplete="new-password" required error={fieldErrors.next} hint="At least 6 characters." />
+                    <PasswordField label="New password" name="newPassword" autoComplete="new-password" required error={fieldErrors.next} hint={`At least ${PASSWORD_MIN} characters.`} />
                     <PasswordField label="Confirm new password" name="confirmPassword" autoComplete="new-password" required error={fieldErrors.confirm} />
                 </CardContent>
                 <CardFooter className="border-t pt-4">

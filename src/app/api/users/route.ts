@@ -35,6 +35,10 @@ async function holdsAccessControl(id: number, role: string): Promise<boolean> {
     return allows(await grantsFor({ id, role }), 'access.config', 'change');
 }
 
+/** The message for the form: our own wording (the password rules) when that is what is wrong. */
+const invalid = (error: z.ZodError) => NextResponse.json(
+    { message: error.issues.find((i) => i.code === 'custom')?.message ?? 'Invalid input', errors: error.flatten() }, { status: 400 });
+
 const createUserSchema = z.object({
     name: z.string().min(2),
     email: z.string().email(),
@@ -59,7 +63,7 @@ export async function POST(req: Request) {
         const validation = createUserSchema.safeParse(body);
 
         if (!validation.success) {
-            return NextResponse.json({ message: 'Invalid input', errors: validation.error.flatten() }, { status: 400 });
+            return invalid(validation.error);
         }
 
         const { name, email, password, role, phone, specialization, licenseNumber } = validation.data;
@@ -146,7 +150,7 @@ export async function PUT(req: Request) {
         const validation = updateUserSchema.safeParse(body);
 
         if (!validation.success) {
-            return NextResponse.json({ message: 'Invalid input', errors: validation.error.flatten() }, { status: 400 });
+            return invalid(validation.error);
         }
 
         const { id, name, email, phone, role } = validation.data;
@@ -163,7 +167,7 @@ export async function PUT(req: Request) {
         if (existingUser[0].role !== role && [existingUser[0].role, role].some((r) => r === 'DOCTOR' || r === 'PATIENT')) {
             return NextResponse.json({ message: 'Roles cannot be changed to or from Doctor or Patient. Create a new account instead.' }, { status: 400 });
         }
-        if (id === admin.id && role !== 'ADMIN') {
+        if (id === admin.id && role !== existingUser[0].role) {
             return NextResponse.json({ message: 'You cannot change your own role' }, { status: 400 });
         }
         const clash = await query<any[]>('SELECT id FROM users WHERE email = ? AND id <> ?', [email, id]);

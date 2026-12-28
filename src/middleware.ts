@@ -61,5 +61,6 @@ export const config = {
         '/receptionist/:path*',
         '/admin/:path*',
         '/hr/:path*',
+        '/staff/:path*',
     ],
 }

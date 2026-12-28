@@ -14,6 +14,11 @@ const roleOf = (text: string): StaffRole => {
     return role;
 };
 
+/** What administrators have is decided by administrators, not by people who were given the configuration window. */
+const guardAdminRole = (role: StaffRole, callerRole: string) => {
+    if (role === 'ADMIN' && callerRole !== 'ADMIN') throw ADMIN_ONLY;
+};
+
 const putSchema = z.object({ grants: grantsSchema });
 
 /** Change what a whole role has at this site (everyone with the role is affected on their next click). */
@@ -26,7 +31,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ role: st
     const connection = await pool.getConnection();
     try {
         const role = roleOf((await params).role);
-        if (role === 'ADMIN' && auth.user.role !== 'ADMIN') throw ADMIN_ONLY;
+        guardAdminRole(role, auth.user.role);
         const { grants: before } = await roleGrants(role);
         // Administrators can always change access, so a site cannot lock itself out
         const grants = role === 'ADMIN' ? { ...body.data.grants, [ALWAYS_ADMIN]: { view: true, change: true } } : body.data.grants;
@@ -52,6 +57,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ role: 
     const connection = await pool.getConnection();
     try {
         const role = roleOf((await params).role);
+        guardAdminRole(role, auth.user.role);
         await connection.beginTransaction();
         const added = await fillMissing(connection, role);
         await connection.commit();
@@ -72,6 +78,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ role
     const connection = await pool.getConnection();
     try {
         const role = roleOf((await params).role);
+        guardAdminRole(role, auth.user.role);
         await connection.beginTransaction();
         const profileId = await resetRole(connection, role);
         await connection.commit();

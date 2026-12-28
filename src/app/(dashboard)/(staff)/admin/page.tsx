@@ -25,7 +25,7 @@ const STATUS_COLOR: Record<string, string> = {
 };
 const STATUS_LABEL: Record<string, string> = { PENDING: 'Waiting', CHECKED_IN: 'Checked in', ONGOING: 'With doctor', COMPLETED: 'Seen', CANCELLED: 'Cancelled', ABSENT: 'Absent', NO_SHOW: 'No-show' };
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
 export default function AdminDashboard() {
     const { data, loading, error, reload } = useApi<Dashboard>('/api/admin/dashboard', { refreshMs: 60_000 });
@@ -37,7 +37,7 @@ export default function AdminDashboard() {
         { n: a.pendingLeave, text: plural(a.pendingLeave, 'leave request') + ' waiting for a decision', href: '/hr/leave', icon: CalendarOff },
         { n: a.pendingCorrections, text: plural(a.pendingCorrections, 'attendance correction') + ' waiting', href: '/hr/attendance', icon: ClipboardCheck },
         { n: a.lowStock, text: plural(a.lowStock, 'medicine') + ' low or out of stock', href: '/pharmacist/alerts', icon: Package },
-        { n: a.expiringBatches, text: plural(a.expiringBatches, 'stock batch') + ' expired or expiring within 30 days', href: '/pharmacist/alerts', icon: AlertTriangle },
+        { n: a.expiringBatches, text: plural(a.expiringBatches, 'stock batch', 'stock batches') + ' expired or expiring within 30 days', href: '/pharmacist/alerts', icon: AlertTriangle },
         { n: a.doctorsOnLeave, text: plural(a.doctorsOnLeave, 'doctor') + ' on leave today', href: '/admin/doctors', icon: Stethoscope },
     ].filter((i) => i.n > 0) : [];
 
@@ -50,7 +50,7 @@ export default function AdminDashboard() {
             <PageHeader title="Admin Dashboard" description="How the clinic is running today. Figures refresh every minute." />
 
             {loading || !data ? <SkeletonKpiRow count={4} /> : (
-                <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <section aria-label="Overview" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <StatCard label="Today's appointments" value={data.todayAppointments} hint="Booked for today" icon={Calendar} tone="brand" />
                     <StatCard label="Patients" value={data.patients} hint="Registered patients" icon={Users} tone="info" />
                     <StatCard label="Staff" value={data.staff} hint="Doctors, pharmacists and others" icon={UserCheck} tone="neutral" href="/admin/users" />
@@ -74,9 +74,9 @@ export default function AdminDashboard() {
                 </section>
             )}
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 xl:grid-cols-3">
                 <ChartCard title="Appointments, last 14 days" icon={Calendar} loading={loading} error={error} empty={data ? data.appointments.every((d) => d.booked === 0) : false}
-                    summary={`Appointments booked per day for the last 14 days: ${booked}.`} className="border border-neutral-200 shadow-none lg:col-span-2">
+                    summary={`Appointments booked per day for the last 14 days: ${booked}.`} className="border border-neutral-200 shadow-none xl:col-span-2">
                     <TrendChart data={data?.appointments ?? []} xKey="label" kind="bar"
                         series={[{ key: 'booked', label: 'Booked', color: '#0284c7' }, { key: 'completed', label: 'Seen', color: '#059669' }]} />
                 </ChartCard>
@@ -86,9 +86,9 @@ export default function AdminDashboard() {
                 </ChartCard>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 xl:grid-cols-3">
                 <ChartCard title="Busiest doctors, last 30 days" icon={Stethoscope} loading={loading} empty={(data?.topDoctors.length ?? 0) === 0}
-                    summary={`Appointments by doctor: ${data?.topDoctors.map((d) => `${d.name} ${d.value}`).join(', ')}.`} className="border border-neutral-200 shadow-none lg:col-span-2" height={220}>
+                    summary={`Appointments by doctor: ${data?.topDoctors.map((d) => `${d.name} ${d.value}`).join(', ')}.`} className="border border-neutral-200 shadow-none xl:col-span-2" height={220}>
                     <RankedBars data={data?.topDoctors ?? []} />
                 </ChartCard>
                 <section aria-labelledby="health" className="rounded-xl border border-neutral-200 bg-white p-4">

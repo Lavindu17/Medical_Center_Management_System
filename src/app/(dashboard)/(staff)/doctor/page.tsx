@@ -42,7 +42,7 @@ export default function DoctorDashboard() {
             />
 
             {stats.loading && !s ? <SkeletonKpiRow count={4} /> : s && (
-                <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <section aria-label="Overview" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <StatCard label="Today's appointments" value={s.todayAppointments} hint={o ? `${o.queue.seen} seen so far` : 'Scheduled for today'} icon={Calendar} tone="brand" href="/doctor/appointments" />
                     <StatCard label="Upcoming" value={s.upcomingAppointments} hint="After today" icon={Activity} tone="info" href="/doctor/appointments" />
                     <StatCard label="Patients seen" value={s.totalPatients} hint="With a completed visit" icon={Users} tone="neutral" href="/doctor/patients" />

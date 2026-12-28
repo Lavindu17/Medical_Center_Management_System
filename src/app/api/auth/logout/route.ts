@@ -8,8 +8,8 @@ export async function POST() {
     const user = await getSessionUser();
     if (user) {
         await audit(user, { action: 'LOGOUT', entity: 'SESSION' });
-        await revokeSessions(user.id);
-        if (user.actorId && user.actorId !== user.id) await revokeSessions(user.actorId);
+        // Acting in a family member's account: only the real person signs out, not the family member on their own phone
+        await revokeSessions(user.actorId ?? user.id);
     }
 
     // Clear the auth cookie
@@ -30,8 +30,8 @@ export async function GET(request: Request) {
     const user = await getSessionUser();
     if (user) {
         await audit(user, { action: 'LOGOUT', entity: 'SESSION' });
-        await revokeSessions(user.id);
-        if (user.actorId && user.actorId !== user.id) await revokeSessions(user.actorId);
+        // Acting in a family member's account: only the real person signs out, not the family member on their own phone
+        await revokeSessions(user.actorId ?? user.id);
     }
 
     // Clear the auth cookie

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FormAlert, PasswordField, TextField } from '@/components/ui/text-field';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { cn } from '@/lib/utils';
+import { PASSWORD_MIN } from '@/lib/password';
 
 function StepIndicator({ step }: { step: 1 | 2 }) {
     return (
@@ -145,11 +146,11 @@ function ResetPasswordContent() {
                 <form onSubmit={handleResetPassword} className="space-y-5" aria-busy={isLoading}>
                     {error && <FormAlert>{error}</FormAlert>}
                     <PasswordField
-                        label="New password" name="newPassword" autoComplete="new-password" minLength={6} autoFocus required
-                        hint="At least 6 characters."
+                        label="New password" name="newPassword" autoComplete="new-password" minLength={PASSWORD_MIN} autoFocus required
+                        hint={`At least ${PASSWORD_MIN} characters.`}
                     />
                     <PasswordField
-                        label="Confirm new password" name="confirmPassword" autoComplete="new-password" minLength={6} required
+                        label="Confirm new password" name="confirmPassword" autoComplete="new-password" minLength={PASSWORD_MIN} required
                         error={mismatch} onChange={() => mismatch && setMismatch(null)}
                     />
                     <Button type="submit" size="lg" disabled={isLoading} className="h-11 w-full text-base">
